@@ -11,6 +11,14 @@
     "ios": {
       "supportsTablet": true
     },
+
+    "extra": {
+      "addisApiKey": "sk_069b903a-6124-4dc9-a8ee-81ee63464d94_dfd0447f8da79dd99cd579a878a077d91856c4425d5e8e1954fa3ed06c2b5b14",
+      "eas": {
+        "projectId": "your-eas-project-id"
+      }
+    },
+    
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
@@ -25,6 +33,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-av",
       [
         "expo-splash-screen",
         {

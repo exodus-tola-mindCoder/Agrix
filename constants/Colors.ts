@@ -1,26 +1,46 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
-
 export const Colors = {
-  light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+  primary: {
+    light: '#4CAF50',
+    default: '#2E7D32',
+    dark: '#1B5E20',
   },
-  dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+  secondary: {
+    light: '#8D6E63',
+    default: '#795548',
+    dark: '#5D4037',
   },
+  accent: {
+    light: '#FFA726',
+    default: '#FF9800',
+    dark: '#F57C00',
+  },
+  success: {
+    light: '#81C784',
+    default: '#4CAF50',
+    dark: '#388E3C',
+  },
+  warning: {
+    light: '#FFD54F',
+    default: '#FFC107',
+    dark: '#FFA000',
+  },
+  error: {
+    light: '#E57373',
+    default: '#F44336',
+    dark: '#D32F2F',
+  },
+  neutral: {
+    white: '#FFFFFF',
+    lightest: '#F5F5F5',
+    lighter: '#EEEEEE',
+    light: '#E0E0E0',
+    medium: '#9E9E9E',
+    dark: '#616161',
+    darker: '#424242',
+    darkest: '#212121',
+    black: '#000000',
+  },
+  transparent: 'transparent',
 };
+
+export default Colors;
