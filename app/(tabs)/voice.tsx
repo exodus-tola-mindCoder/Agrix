@@ -1,44 +1,53 @@
- 
-import { Send, Trash2 } from 'lucide-react-native';
-import React, { useEffect, useRef, useState } from 'react';
+import { Send, Trash2 } from "lucide-react-native";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+    FlatList,
+    KeyboardAvoidingView,
+    Platform,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import Colors from '@/constants/Colors';
+import Colors from "@/constants/Colors";
 
-import { clearConversationHistory, getConversationHistory, getLanguage, getMessages, storeConversationHistory, storeMessages } from '@/utils/storage';
+import {
+    clearConversationHistory,
+    getConversationHistory,
+    getLanguage,
+    getMessages,
+    storeConversationHistory,
+    storeMessages,
+} from "@/utils/storage";
 
-import { Language, getTranslation } from '@/constants/Translations';
-import { ConversationHistoryItem, Message } from '@/types';
-import { generateChatResponse, transcribeAudio } from '@/utils/api';
+import { Language, getTranslation } from "@/constants/Translations";
+import { ConversationHistoryItem, Message } from "@/types";
+import { generateChatResponse, transcribeAudio } from "@/utils/api";
 
-import ChatMessage from '@/components/ChatMessage';
-import { useAudioRecording } from '@/hooks/useAudio';
+import ChatMessage from "@/components/ChatMessage";
+import VoiceButton from "@/components/VoiceButton";
+import { useAudioRecording } from "@/hooks/useAudio";
 
-export default function VoiceScreen() {
-  const [language, setLanguage] = useState<Language>('am');
+function VoiceScreen() {
+  const [language, setLanguage] = useState<Language>("am");
   const [messages, setMessages] = useState<Message[]>([]);
-  const [inputText, setInputText] = useState('');
+  const [inputText, setInputText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [conversationHistory, setConversationHistory] = useState<ConversationHistoryItem[]>([]);
+  const [conversationHistory, setConversationHistory] = useState<
+    ConversationHistoryItem[]
+  >([]);
   const [isProcessingAudio, setIsProcessingAudio] = useState(false);
-  
+
   const flatListRef = useRef<FlatList>(null);
-  const { 
-    isRecording, 
-    audioUri, 
-    startRecording, 
-    stopRecording, 
-    resetRecording 
+  const {
+    isRecording,
+    audioUri,
+    startRecording,
+    stopRecording,
+    resetRecording,
   } = useAudioRecording();
 
   useEffect(() => {
@@ -47,12 +56,12 @@ export default function VoiceScreen() {
       if (savedLanguage) {
         setLanguage(savedLanguage);
       }
-      
+
       const savedMessages = await getMessages();
       if (savedMessages.length > 0) {
         setMessages(savedMessages);
       }
-      
+
       const savedHistory = await getConversationHistory();
       if (savedHistory.length > 0) {
         setConversationHistory(savedHistory);
@@ -76,7 +85,10 @@ export default function VoiceScreen() {
     }
   }, [conversationHistory]);
 
-  const addMessage = (text: string, sender: 'user' | 'assistant' | 'system') => {
+  const addMessage = (
+    text: string,
+    sender: "user" | "assistant" | "system",
+  ) => {
     const newMessage: Message = {
       id: Date.now().toString(),
       text,
@@ -85,7 +97,7 @@ export default function VoiceScreen() {
     };
 
     setMessages((prev) => [...prev, newMessage]);
-    
+
     // Scroll to the bottom
     setTimeout(() => {
       flatListRef.current?.scrollToEnd({ animated: true });
@@ -97,8 +109,8 @@ export default function VoiceScreen() {
   const handleSendMessage = async () => {
     if (!inputText.trim()) return;
 
-    const userMessage = addMessage(inputText, 'user');
-    setInputText('');
+    const userMessage = addMessage(inputText, "user");
+    setInputText("");
     await processUserInput(userMessage.text);
   };
 
@@ -113,19 +125,19 @@ export default function VoiceScreen() {
       try {
         const transcribedText = await transcribeAudio(uri, language);
         if (transcribedText) {
-          const userMessage = addMessage(transcribedText, 'user');
+          const userMessage = addMessage(transcribedText, "user");
           await processUserInput(userMessage.text);
         } else {
           addMessage(
-            'I couldn\'t understand what you said. Please try again.',
-            'system'
+            "I couldn't understand what you said. Please try again.",
+            "system",
           );
         }
       } catch (error) {
-        console.error('Error processing voice input:', error);
+        console.error("Error processing voice input:", error);
         addMessage(
-          'There was an error processing your voice input. Please try again.',
-          'system'
+          "There was an error processing your voice input. Please try again.",
+          "system",
         );
       } finally {
         setIsProcessingAudio(false);
@@ -136,48 +148,56 @@ export default function VoiceScreen() {
 
   const processUserInput = async (text: string) => {
     setIsLoading(true);
-    addMessage(getTranslation(language, 'aiThinking'), 'system');
+    addMessage(getTranslation(language, "aiThinking"), "system");
 
     try {
       // Add to conversation history
       const updatedHistory = [
         ...conversationHistory,
-        { role: 'user', content: text }
+        { role: "user", content: text },
       ];
 
       // Call API
       const response = await generateChatResponse(
         text,
         language,
-        conversationHistory
+        conversationHistory,
       );
 
       // Remove the "thinking" message
-      setMessages(prev => prev.filter(msg => msg.text !== getTranslation(language, 'aiThinking')));
+      setMessages((prev) =>
+        prev.filter(
+          (msg) => msg.text !== getTranslation(language, "aiThinking"),
+        ),
+      );
 
       if (response.error) {
         addMessage(
-          `Error: ${response.error.message || 'Something went wrong'}`,
-          'system'
+          `Error: ${response.error.message || "Something went wrong"}`,
+          "system",
         );
       } else {
         // Add AI response
-        addMessage(response.response_text, 'assistant');
+        addMessage(response.response_text, "assistant");
 
         // Update conversation history
         setConversationHistory([
           ...updatedHistory,
-          { role: 'assistant', content: response.response_text }
+          { role: "assistant", content: response.response_text },
         ]);
       }
     } catch (error) {
-      console.error('Error generating response:', error);
+      console.error("Error generating response:", error);
       // Remove the "thinking" message
-      setMessages(prev => prev.filter(msg => msg.text !== getTranslation(language, 'aiThinking')));
-      
+      setMessages((prev) =>
+        prev.filter(
+          (msg) => msg.text !== getTranslation(language, "aiThinking"),
+        ),
+      );
+
       addMessage(
-        'Sorry, I had trouble connecting to the server. Please check your connection and try again.',
-        'system'
+        "Sorry, I had trouble connecting to the server. Please check your connection and try again.",
+        "system",
       );
     } finally {
       setIsLoading(false);
@@ -191,11 +211,14 @@ export default function VoiceScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>AgriVoice</Text>
         {messages.length > 0 && (
-          <TouchableOpacity onPress={handleClearHistory} style={styles.clearButton}>
+          <TouchableOpacity
+            onPress={handleClearHistory}
+            style={styles.clearButton}
+          >
             <Trash2 size={20} color={Colors.neutral.medium} />
           </TouchableOpacity>
         )}
@@ -204,7 +227,7 @@ export default function VoiceScreen() {
       {messages.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyText}>
-            {getTranslation(language, 'whatToKnow')}
+            {getTranslation(language, "whatToKnow")}
           </Text>
           <Text style={styles.emptySubtext}>
             Ask me anything about farming, crops, or livestock.
@@ -218,13 +241,15 @@ export default function VoiceScreen() {
           keyExtractor={(item) => item.id}
           style={styles.messageList}
           contentContainerStyle={styles.messageListContent}
-          onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
+          onContentSizeChange={() =>
+            flatListRef.current?.scrollToEnd({ animated: true })
+          }
         />
       )}
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
         style={styles.inputContainer}
       >
         {!isRecording && !isProcessingAudio && (
@@ -232,7 +257,7 @@ export default function VoiceScreen() {
             style={styles.input}
             value={inputText}
             onChangeText={setInputText}
-            placeholder={getTranslation(language, 'typeHere')}
+            placeholder={getTranslation(language, "typeHere")}
             placeholderTextColor={Colors.neutral.medium}
             returnKeyType="send"
             onSubmitEditing={handleSendMessage}
@@ -242,7 +267,10 @@ export default function VoiceScreen() {
 
         {!isRecording && !isProcessingAudio && (
           <TouchableOpacity
-            style={[styles.sendButton, !inputText.trim() && styles.disabledButton]}
+            style={[
+              styles.sendButton,
+              !inputText.trim() && styles.disabledButton,
+            ]}
             onPress={handleSendMessage}
             disabled={!inputText.trim() || isLoading}
           >
@@ -252,13 +280,14 @@ export default function VoiceScreen() {
       </KeyboardAvoidingView>
 
       <View style={styles.voiceButtonContainer}>
-        {/* <VoiceButton
+        <VoiceButton
           onStart={handleVoiceStart}
           onStop={handleVoiceStop}
           isRecording={isRecording}
           isProcessing={isProcessingAudio}
           language={language}
-        /> */}
+          error={null}
+        />
       </View>
     </SafeAreaView>
   );
@@ -270,9 +299,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.neutral.white,
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
@@ -280,7 +309,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.neutral.white,
   },
   headerTitle: {
-    fontFamily: 'Inter-Bold',
+    fontFamily: "Inter-Bold",
     fontSize: 18,
     color: Colors.primary.default,
   },
@@ -295,7 +324,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   inputContainer: {
-    flexDirection: 'row',
+    flexDirection: "row",
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderTopWidth: 1,
@@ -309,7 +338,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.neutral.lightest,
     borderRadius: 24,
     paddingHorizontal: 16,
-    fontFamily: 'Inter-Regular',
+    fontFamily: "Inter-Regular",
     fontSize: 16,
     color: Colors.neutral.darkest,
   },
@@ -318,39 +347,41 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     backgroundColor: Colors.primary.default,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginLeft: 8,
   },
   disabledButton: {
     backgroundColor: Colors.neutral.light,
   },
   voiceButtonContainer: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 70,
     left: 0,
     right: 0,
-    alignItems: 'center',
-    backgroundColor: 'transparent',
+    alignItems: "center",
+    backgroundColor: "transparent",
     zIndex: 5,
   },
   emptyContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     paddingHorizontal: 32,
   },
   emptyText: {
-    fontFamily: 'Inter-Bold',
+    fontFamily: "Inter-Bold",
     fontSize: 24,
     color: Colors.neutral.darkest,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: 16,
   },
   emptySubtext: {
-    fontFamily: 'Inter-Regular',
+    fontFamily: "Inter-Regular",
     fontSize: 16,
     color: Colors.neutral.dark,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });
+
+export default VoiceScreen;

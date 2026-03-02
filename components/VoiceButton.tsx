@@ -1,15 +1,8 @@
 import { Colors } from '@/constants/Colors';
 import { Language, getTranslation } from '@/constants/Translations';
 import { Mic } from 'lucide-react-native';
-import React, { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming
-} from 'react-native-reanimated';
+import React, { useEffect, useRef } from 'react';
+import { ActivityIndicator, Animated, Easing, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 type VoiceButtonProps = {
   onStart: () => void;
@@ -27,33 +20,47 @@ export default function VoiceButton({
   language,
   error,
 }: VoiceButtonProps & { error: string | null }) {
-  const scale = useSharedValue(1);
-  const opacity = useSharedValue(1);
+  const scale = useRef(new Animated.Value(1)).current;
+  const opacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     if (isRecording) {
-      scale.value = withRepeat(
-        withTiming(1.2, { duration: 1000, easing: Easing.inOut(Easing.ease) }),
-        -1,
-        true
-      );
-      opacity.value = withRepeat(
-        withTiming(0.7, { duration: 1000, easing: Easing.inOut(Easing.ease) }),
-        -1,
-        true
-      );
+      Animated.loop(
+        Animated.parallel([
+          Animated.timing(scale, {
+            toValue: 1.2,
+            duration: 1000,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+          Animated.timing(opacity, {
+            toValue: 0.7,
+            duration: 1000,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+        ])
+      ).start();
     } else {
-      scale.value = withTiming(1);
-      opacity.value = withTiming(1);
+      Animated.parallel([
+        Animated.timing(scale, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
     }
   }, [isRecording, opacity, scale]);
 
-  const animatedStyles = useAnimatedStyle(() => {
-    return {
-      transform: [{ scale: scale.value }],
-      opacity: opacity.value,
-    };
-  });
+  const animatedStyles = {
+    transform: [{ scale }],
+    opacity,
+  };
 
   const handlePress = () => {
     if (isRecording) {
