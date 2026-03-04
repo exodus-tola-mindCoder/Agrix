@@ -1,12 +1,12 @@
 /* eslint-disable import/no-unresolved */
-import React, { useEffect, useState } from 'react';
 import { Tabs } from 'expo-router';
-import { Chrome as Home, Mic, Settings } from 'lucide-react-native';
+import { Camera, GraduationCap, Chrome as Home, Mic, Settings } from 'lucide-react-native';
+import React, { useEffect, useState } from 'react';
  
 import Colors from '@/constants/Colors';
-import { getLanguage } from '@/utils/storage';
 import { Language, getTranslation } from '@/constants/Translations';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { getLanguage } from '@/utils/storage';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 export default function TabLayout() {
   const [language, setLanguage] = useState<Language>('am');
@@ -67,12 +67,36 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="disease"
+        options={{
+          title: getTranslation(language, 'diseaseDetection'),
+          tabBarIcon: ({ color, size }) => (
+            <Camera size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="agrilearn"
+        options={{
+          title: getTranslation(language, 'agriLearn'),
+          tabBarIcon: ({ color, size }) => (
+            <GraduationCap size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{
           title: getTranslation(language, 'settings'),
           tabBarIcon: ({ color, size }) => (
             <Settings size={size} color={color} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="test-recording"
+        options={{
+          href: null, // Hide from tab bar
         }}
       />
     </Tabs>

@@ -63,7 +63,7 @@
     - _Preservation: All existing functionality continues to work_
     - _Requirements: 2.1, 2.2, 2.3, 3.1, 3.2, 3.3, 3.4, 3.5_
 
-  - [~] 3.4 Verify worklets version consistency
+  - [ ] 3.4 Verify worklets version consistency
     - Check `node_modules/react-native-worklets/package.json` shows version 0.7.4
     - Verify native build logs show worklets 0.7.4 being linked for both iOS and Android
     - Confirm no version mismatch warnings in build output
@@ -72,7 +72,7 @@
     - _Preservation: All existing functionality continues to work_
     - _Requirements: 2.1, 2.2, 2.3_
 
-  - [~] 3.5 Verify bug condition exploration test now passes
+  - [ ] 3.5 Verify bug condition exploration test now passes
     - **Property 1: Expected Behavior** - Bundling Succeeds Without Version Mismatch
     - **IMPORTANT**: Re-run the SAME test from task 1 - do NOT write a new test
     - The test from task 1 encodes the expected behavior
@@ -83,7 +83,7 @@
     - Verify voice tab is accessible and renders correctly
     - _Requirements: 2.1, 2.2, 2.3_
 
-  - [~] 3.6 Verify preservation tests still pass
+  - [ ] 3.6 Verify preservation tests still pass
     - **Property 2: Preservation** - Existing Functionality Unchanged
     - **IMPORTANT**: Re-run the SAME tests from task 2 - do NOT write new tests
     - Run preservation property tests from step 2
@@ -96,7 +96,7 @@
       - Audio recording functionality works as expected
     - Verify no regressions in existing functionality
 
-- [~] 4. Checkpoint - Ensure all tests pass
+- [ ] 4. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise
   - Verify bundler starts without WorkletsError
   - Verify voice tab is accessible
